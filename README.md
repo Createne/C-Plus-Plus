@@ -88,6 +88,8 @@ g++ -std=c++17 -g -static-libgcc -static-libstdc++ -fexec-charset=UTF-8 文件�
 
 ## 用 GitHub 管理代码
 
+完整的从零配置、界面操作、命令速查与报错排查见 [VSCode连接Git与GitHub教程.md](VSCode连接Git与GitHub教程.md)。
+
 本机已配置好：Git 身份（`createne` / `3385670387@qq.com`）、SSH 密钥 `C:\Users\Lenovo\.ssh\id_ed25519`、`.gitignore` 和首次本地提交。
 
 首次连接（只做一次）：
