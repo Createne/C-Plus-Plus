@@ -85,3 +85,29 @@ g++ -std=c++17 -g -static-libgcc -static-libstdc++ -fexec-charset=UTF-8 文件�
 | `swap` 报重载歧义 | 自定义 `swap` 与 `std::swap` 冲突；用 `using std::cout;` 代替 `using namespace std;`，或给函数改名 |
 | 多态对象删除时资源未释放 | 基类析构函数必须写 `virtual ~Base()`；多态传参必须用基类指针/引用，避免对象切片 |
 | 编译有 `unused variable` 警告 | 只是提示变量暂未使用（部分示例故意演示多种写法），不影响编译运行 |
+
+## 用 GitHub 管理代码
+
+本机已配置好：Git 身份（`createne` / `3385670387@qq.com`）、SSH 密钥 `C:\Users\Lenovo\.ssh\id_ed25519`、`.gitignore` 和首次本地提交。
+
+首次连接（只做一次）：
+
+1. 在 GitHub → 头像 `Settings` → `SSH and GPG keys` → `New SSH key`，粘贴 `id_ed25519.pub` 的公钥内容
+2. 在 PowerShell 执行 `ssh -T git@github.com`，首次询问时输入 `yes`，出现 `Hi createne!` 即连通
+3. 在 GitHub 新建一个**空仓库**（不要勾选 README / LICENSE），然后在本文件夹执行：
+
+```powershell
+git remote add origin git@github.com:createne/仓库名.git
+git push -u origin main
+```
+
+之后日常操作可直接用 VS Code 左侧「源代码管理」(`Ctrl+Shift+G`)，或敲命令：
+
+| 目的 | 命令 | 界面操作 |
+| --- | --- | --- |
+| 保存改动到本地 | `git add .` 然后 `git commit -m "说明"` | 点 `+` 暂存 → 填说明 → 点「提交已暂存的更改」 |
+| 上传到 GitHub | `git push` | 点「同步更改」 |
+| 拉取远端改动 | `git pull` | 点「同步更改」 |
+| 看提交历史 | `git log --oneline` | 源代码管理 →「提交」视图 |
+
+注意：提交时点「提交已暂存的更改」，不要点下拉菜单里的「修正上一次提交（Amend）」，否则在尚无提交记录时会报 `You have nothing to amend`。
