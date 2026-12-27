@@ -1,0 +1,11 @@
+{
+    // C/C++ 智能提示（需安装 C/C++ 扩展）
+    "C_Cpp.default.compilerPath": "E:/VScode/program/MinGW/bin/g++.exe",
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.default.intelliSenseMode": "windows-gcc-x64",
+    "C_Cpp.default.includePath": ["${workspaceFolder}/**"],
+
+    // 统一 UTF-8 源码，配合编译参数 -fexec-charset=GBK 正常显示中文
+    "files.encoding": "utf8",
+    "editor.tabSize": 4
+}
