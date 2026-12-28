@@ -205,6 +205,30 @@ git config user.email "个人邮箱"
 | 当前别名认证成哪个账号 | `ssh -T git@github-personal` |
 | 最近一次提交用的身份 | `git log -1 --format="%an <%ae>"` |
 | 当前仓库的身份设置 | `git config user.name` / `git config user.email` |
+| 当前仓库根目录是哪个文件夹 | `git rev-parse --show-toplevel` |
+
+### 4. 怎么确认当前项目对应哪个文件夹、哪个线上仓库
+
+项目多起来后，按这三步自查最稳妥：
+
+1. **看 VS Code 左侧「资源管理器」最顶部**：显示的就是当前打开的文件夹名（本例为 `C++`）。若用「将文件夹添加到工作区」打开了多个文件夹，顶部会列出多个根目录，各自的改动会分在对应根目录下。
+2. **在集成终端执行两条命令**：
+
+```powershell
+git rev-parse --show-toplevel
+git remote -v
+```
+
+第一条输出这个 Git 仓库的根目录（如 `C:/Users/Lenovo/Desktop/vs/C++`），第二条输出关联的线上地址（如 `git@github.com:Createne/C-Plus-Plus.git`）。两条一对照，就能确定「哪个文件夹 → 哪个 GitHub 仓库」。
+
+3. **对照 GitHub**：地址最后一段 `C-Plus-Plus.git` 就是仓库名，打开 https://github.com/Createne/C-Plus-Plus 核对即可。
+
+几个容易搞混的点：
+
+- 终端提示符（如 `PS C:\Users\Lenovo\Desktop\vs\C++>`）显示的是**终端当前目录**；如果手动 `cd` 去过别处，git 命令就作用于那里的仓库，用 `git rev-parse --show-toplevel` 一锤定音
+- 在子目录（如 `1.基础语法`）里执行 git 命令，会自动**向上查找** `.git`，操作的仍是 `C++` 这个仓库
+- 判断某文件夹是不是独立 Git 仓库：看里面有没有隐藏的 `.git` 目录，或执行 `git status`（报 `not a git repository` 就不是）
+- 多根工作区下提交前，先看「源代码管理」里待提交的改动列在哪个根目录下，底部状态栏的分支名只代表当前活动文件所属仓库
 
 HTTPS 方式在多账号下容易串凭据（Windows 凭据管理器按主机保存），多账号更推荐 SSH 别名。
 
