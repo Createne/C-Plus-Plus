@@ -230,6 +230,56 @@ git remote -v
 - 判断某文件夹是不是独立 Git 仓库：看里面有没有隐藏的 `.git` 目录，或执行 `git status`（报 `not a git repository` 就不是）
 - 多根工作区下提交前，先看「源代码管理」里待提交的改动列在哪个根目录下，底部状态栏的分支名只代表当前活动文件所属仓库
 
+### 5. 切换到另一个项目文件夹后，传的是哪个？
+
+**传的永远是当前打开的那个文件夹里 `.git` 所指向的仓库**，和上一个打开的文件夹无关。具体分三种情况：
+
+| 新文件夹的状态 | 提交/同步会怎样 |
+| --- | --- |
+| 自带 `.git`（`git clone` 下来的） | 直接传到它自己的 `origin`，最常见也最省心 |
+| 没有 `.git`（普通新建文件夹） | 源代码管理会显示「初始化存储库」；必须先 `git init`、建 GitHub 空仓库、关联 `origin`，否则无法推送 |
+| 从旧项目**复制**过来、里面还带着旧 `.git` | ⚠️ 会继续传到**旧仓库**！这是"传错项目"最常见的原因，务必先跑 `git remote -v` 核对 |
+
+发现复制来的文件夹指向旧仓库时：若要彻底作为新项目，可删掉该文件夹内的隐藏 `.git` 目录再 `git init`（注意这会丢失该文件夹的本地提交历史）；若只是想换个线上地址，用 `git remote set-url origin 新地址` 即可。
+
+### 6. 一个文件夹一个项目：标准做法
+
+建议约定：**一个项目 = 一个独立文件夹 = 一个 GitHub 仓库 = 各自独立的 `.git` 和 `.gitignore`**，例如：
+
+```text
+C:\Users\Lenovo\Desktop\vs\
+├── C++\           → github.com/Createne/C-Plus-Plus
+├── 另一个项目\     → github.com/Createne/另一个项目
+└── ...
+```
+
+**做法 A（推荐新手：先建仓库，再克隆）**
+
+1. GitHub 右上角 `+` → **New repository** → 填项目名 → 建一个**空仓库**（不勾 README / LICENSE）
+2. 复制 SSH 地址，在准备放项目的父目录执行：
+
+```powershell
+cd C:\Users\Lenovo\Desktop\vs
+git clone git@github.com:Createne/项目名.git
+```
+
+克隆会自动创建「项目名」文件夹，里面已带好 `.git` 和远程地址，不会串到别的项目。
+
+3. VS Code 按 `Ctrl + Shift + N` **新建窗口** → 「文件 → 打开文件夹」选这个新文件夹，之后提交/同步都只作用于它。
+
+**做法 B（先写本地代码，再关联仓库）**
+
+```powershell
+cd C:\Users\Lenovo\Desktop\vs\项目名
+git init                                      # 或在 VS Code 源代码管理点「初始化存储库」
+git remote add origin git@github.com:Createne/项目名.git
+git add .
+git commit -m "init: 项目初始化"
+git push -u origin main
+```
+
+> 提醒：VS Code 最好**每个项目单独一个窗口**（`Ctrl + Shift + N`），不要把所有项目都「添加到工作区」后笼统地点提交，那样容易分不清改动属于哪个仓库。每次切换项目后，顺手跑 `git rev-parse --show-toplevel` 和 `git remote -v` 确认一下，就不会传错。
+
 HTTPS 方式在多账号下容易串凭据（Windows 凭据管理器按主机保存），多账号更推荐 SSH 别名。
 
 ---
