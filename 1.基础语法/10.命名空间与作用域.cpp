@@ -1,14 +1,20 @@
 /**
-命名空间与作用域
+命名空间与作用域：讲清名字放在哪里、怎么找到它。
 
-1. 命名空间：给名字分组，避免重名。
-   Math::value 与 Physics::value 可以同名，用「命名空间名::名字」访问。
+一、命名空间是什么
+    命名空间（namespace）用来给名字分组，避免不同来源的同名标识符打架。
+    本例 Math 与 Physics 各有一个 value 和一个 add，互不冲突；
+    访问写法是「命名空间名::成员名」，如 Math::add(2, 3)。
+    :: 叫作用域解析运算符，用来指明某个名字属于哪个范围。
 
-2. std 与 using namespace std;
-   std 是标准库的命名空间，cout、cin、string 全名是 std::cout、std::cin、std::string。
-   using namespace std; 把 std 的名字引入当前作用域，之后可直接写 cout，不用写 std::cout。
+二、std 与 using namespace std; 是什么意思
+    std 是 C++ 标准库的命名空间：cout、cin、string、vector、endl 全名其实是
+    std::cout、std::cin、std::string、std::vector、std::endl。
+    using namespace std; 相当于说「接下来没带前缀的名字，在当前作用域找不到就去 std 里找」，
+    于是可以写 cout << "hello" << endl;，省去每次写 std::。
+    不写它就必须写全名 std::cout << "hello" << std::endl;，两者完全等价。
 
-3. 三种引入风格怎么选（写在 #include 之后、main 之前；也可写在函数内只对该函数生效）
+三、三种引入风格怎么选（写在 #include 之后、main 之前；也可写在函数内部只对该函数生效）
     1) 每次写 std::xxx       零污染、最安全，大型项目常用
     2) using std::cout;      按需引入单个名字，折中推荐，每行引入一个：
        using std::cin;       （要直接用 cin、endl、string，就各写一行）
@@ -22,7 +28,7 @@
         C++ using std::cout;          ≈ from math import sqrt    后写 sqrt
         C++ using namespace std;      ≈ from math import *       后写 sqrt（同样容易冲突）
 
-4. :: 都能用在哪（不止命名空间）
+四、:: 都能用在哪（不止命名空间）
     命名空间::名字       std::sqrt(16.0)、Math::add(2, 3)
     类名::静态成员        MyClass::count、MyClass::create()
     类名::嵌套类型        std::vector<int>::iterator
@@ -31,7 +37,18 @@
     注意别和对象成员混淆：对象方法用 .（s.size()），对象指针用 ->（p->size()），
     不能写 s::size()。:: 是「范围级别」访问，. 与 -> 是「对象级别」访问。
 
-5. 名字遮蔽：函数内的 value 会挡住全局 value，写 ::value 取全局的那个。
+五、名字遮蔽与 ::value（对应 showScope 中的 value）
+    未限定名字按「局部 → 外层 → 全局」就近查找，所以函数内的 value 是局部的 5，不是全局的 100。
+    其它命名空间的名字不会自动搜到，必须写 Math::value，或先用 using 引入。
+    要访问被局部遮蔽的全局变量，就在名字前加 ::，写成 ::value。
+
+六、顺带澄清「调用库函数」
+    C++ 的库 = 头文件（.h/.hpp，提供声明）+ 库文件（.a/.lib/.so/.dll，提供实现）。
+    #include <iostream> 让 std::cout 的声明可见，链接器再把实现接进来；
+    第三方库同理：#include <Eigen/Dense> 后用 Eigen::MatrixXd，
+    #include <opencv2/opencv.hpp> 后用 cv::imread(...)，语法仍是「命名空间::名字」。
+
+阅读顺序：main() 看两个命名空间如何区分同名成员 → showScope() 观察名字遮蔽与 ::value。
 */
 #include <iostream>
 using namespace std; // 本例为省事引入整个 std；实际项目建议按需引入
