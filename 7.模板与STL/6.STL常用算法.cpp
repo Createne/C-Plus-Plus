@@ -1,9 +1,9 @@
 /**
 【STL 常用算法】
 定义：算法是 <algorithm>、<numeric> 中作用于迭代器区间 [begin, end) 的通用函数。
-原理：算法不依赖具体容器类型，只通过迭代器访问元素；sort 排序、accumulate 累加、
-      find 查找，都接收一对迭代器界定处理范围。
 作用：把排序、查找、统计等常见操作写成一行，减少手写循环且复用性高。
+注意事项：区间是左闭右开 [begin, end)，不含 end；sort 要求随机访问迭代器（vector / array），list 需用成员函数 sort()；
+    accumulate 要包含 <numeric>；对未排序区间使用 binary_search 结果不可靠。
 */
 
 #include <iostream>

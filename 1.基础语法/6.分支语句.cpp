@@ -1,9 +1,9 @@
 /**
 【分支语句】
 定义：根据条件真假选择执行路径的语句，包括 if / else if / else 和 switch。
-原理：if 按顺序测试布尔条件，命中后执行对应分支；switch 用整型表达式匹配 case 标签，
-      每个 case 末尾需要 break 跳出，否则会继续"穿透"到下一个 case。
-作用：让程序按分数、菜单选项等条件做出不同响应。
+作用：按分数、菜单选项等条件让程序做出不同响应。
+注意事项：switch 每个 case 末尾要写 break，否则会「穿透」到下一个分支；switch 条件只能是整型或枚举，不能是 string / double；
+    一串 else if 要按从严到宽的顺序排列。
 */
 
 #include <iostream>
