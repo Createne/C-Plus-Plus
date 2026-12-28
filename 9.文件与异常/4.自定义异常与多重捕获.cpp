@@ -2,14 +2,16 @@
 【自定义异常】
 定义：继承 std::exception（或其它类型）定义自己的异常类，重写 what() 返回错误信息。
 作用：用异常类型区分除零、参数越界、文件打不开等错误，让调用方按需分别处理。
-注意事项：捕获异常建议用 const 引用，避免对象切片和拷贝开销；析构函数不要抛异常；
-    除零前应主动检查并抛出有意义的异常，而非依赖硬件除零（那是未定义行为）。
-
+注意事项：
+1. 捕获异常建议用 const 引用，避免对象切片和拷贝开销；
+2. 析构函数不要抛异常；
+3. 除零前应主动检查并抛出有意义的异常，而非依赖硬件除零（那是未定义行为）。
 【多重捕获】
 定义：在 try 后连续写多个 catch，按出现顺序依次匹配抛出的异常。
 作用：对不同类型错误分别处理，让错误信息更精确。
-注意事项：catch 派生类必须写在基类之前，否则基类先捕获导致后面的派生类 catch 永不执行；
-    没有匹配的 catch 会调用 std::terminate 终止程序。
+注意事项：
+1. catch 派生类必须写在基类之前，否则基类先捕获导致后面的派生类 catch 永不执行；
+2. 没有匹配的 catch 会调用 std::terminate 终止程序。
 */
 #include <iostream>
 #include <stdexcept>
@@ -29,9 +31,7 @@ public:
 double divide(int a, int b)
 {
     if (b == 0)
-    {
         throw DivideByZero();
-    }
     return static_cast<double>(a) / b;
 }
 int getAt(const int* arr, int size, int idx)
@@ -42,7 +42,6 @@ int getAt(const int* arr, int size, int idx)
     }
     return arr[idx];
 }
-
 int main()
 {
     int arr[] = {10, 20, 30};

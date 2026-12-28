@@ -17,11 +17,8 @@
 三、三种引入风格怎么选（写在 #include 之后、main 之前；也可写在函数内部只对该函数生效）
     1) 每次写 std::xxx       零污染、最安全，大型项目常用
     2) using std::cout;      按需引入单个名字，折中推荐，每行引入一个：
-       using std::cin;       （要直接用 cin、endl、string，就各写一行）
-       using std::endl;
-       using std::string;
-    3) using namespace std;  学习、小练习、单文件省事；头文件里绝对不要写，
-                             否则 std 里的名字会被导入每个包含它的文件，容易与别人的名字冲突。
+       using std::cin;       
+    3) using namespace std;  学习、小练习、单文件省事；头文件里绝对不要写，否则 std 里的名字会被导入每个包含它的文件，容易与别人的名字冲突。
                              例如标准库有 std::count 算法，再定义同名全局 count 就可能产生歧义。
     用 Python 类比最直观（std 相当于一个模块）：
         C++ std::cout                 ≈ import math              后写 math.sqrt
