@@ -280,6 +280,44 @@ git push -u origin main
 
 > 提醒：VS Code 最好**每个项目单独一个窗口**（`Ctrl + Shift + N`），不要把所有项目都「添加到工作区」后笼统地点提交，那样容易分不清改动属于哪个仓库。每次切换项目后，顺手跑 `git rev-parse --show-toplevel` 和 `git remote -v` 确认一下，就不会传错。
 
+### 7. 多个本地文件夹 ↔ 多个 GitHub 仓库：如何一一对应
+
+对应关系不用另外记，它保存在**每个项目文件夹内隐藏的 `.git\config`** 里：
+
+```text
+[remote "origin"]
+    url = git@github.com:Createne/C-Plus-Plus.git
+```
+
+一个文件夹的 `.git` 只记一个 `origin`，所以「一个文件夹一个项目」天然成立。
+
+**一次性列出本机所有项目对应的仓库**（PowerShell 中把路径换成你放项目的父目录）：
+
+```powershell
+Get-ChildItem "C:\Users\Lenovo\Desktop\vs" -Directory | ForEach-Object {
+    if (Test-Path (Join-Path $_.FullName ".git")) {
+        $url = git -C $_.FullName remote get-url origin 2>$null
+        "{0,-24} -> {1}" -f $_.Name, $url
+    } else {
+        "{0,-24} -> (未初始化 Git)" -f $_.Name
+    }
+}
+```
+
+再打开 https://github.com/Createne?tab=repositories 对照，就能一眼看出哪些已配对、哪些还没连上。
+
+**给某个文件夹指定或更正对应仓库**：
+
+| 本地状态 | 操作 |
+| --- | --- |
+| 有 `.git`，但 remote 指错仓库 | `git remote set-url origin git@github.com:Createne/正确仓库.git` |
+| 有 `.git`，但没有 origin | `git remote add origin git@github.com:Createne/仓库名.git` |
+| 没有 `.git` | 推荐先建空仓库再 `git clone`；或在文件夹内 `git init` 后按上面添加 origin |
+
+> 若本地已有提交、线上仓库也有提交（如建仓库时勾了 README），首次 `git push` 会被拒绝：先执行 `git pull --rebase origin main` 合并两边历史，或把本地文件复制进 `git clone` 出来的文件夹再提交。
+
+改完后再跑一次列出命令确认。以后在 VS Code 打开哪个文件夹，提交/同步就只会作用于它 `.git` 里记着的那个仓库。
+
 HTTPS 方式在多账号下容易串凭据（Windows 凭据管理器按主机保存），多账号更推荐 SSH 别名。
 
 ---
