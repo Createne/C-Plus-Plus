@@ -1,10 +1,14 @@
 /**
-【函数对象与 function 包装器】
-定义：重载了 operator() 的类对象称为函数对象（仿函数）；std::function 是可保存任意可调用对象的通用包装器。
-作用：函数对象可携带状态（如阈值）传给算法；std::function 统一保存普通函数、lambda、仿函数，便于回调与接口设计。
-注意事项：函数对象作为算法参数通常能被内联，性能优于 std::function；std::function 有类型擦除开销，
-          且空 std::function 调用会抛出 bad_function_call，用前可判空；
-          捕获引用型 lambda 存入 std::function 时，需确保被捕获变量比该包装器活得更久。
+【函数对象（仿函数）】
+定义：重载了 operator() 的类对象，可像函数一样被调用。
+作用：携带状态（如阈值）传给 STL 算法，且作为模板参数通常可被内联，性能较好。
+注意事项：调用签名需与算法要求一致；与 std::function 相比没有类型擦除开销。
+
+【std::function 包装器】
+定义：可保存任意可调用对象（普通函数、lambda、仿函数等）的通用包装器。
+作用：统一不同类型可调用对象的类型，便于回调与运行时策略切换。
+注意事项：有类型擦除开销；空 std::function 调用会抛 bad_function_call，用前可判空；
+    存入捕获引用的 lambda 时，须确保被捕获变量比该包装器活得更久。
 */
 #include <iostream>
 #include <functional>

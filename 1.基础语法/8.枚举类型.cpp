@@ -1,9 +1,15 @@
 /**
-【枚举类型】
-定义：枚举是把一组有名字的整型常量集中定义的类型，分为传统 enum 与强类型 enum class。
-作用：用 Weekday::Monday 这类可读名字替代魔法数字 0、1、2，限定取值范围，减少写错常量的概率。
-注意事项：enum 的枚举值会隐式转成整数并可能污染外层作用域；enum class 不会隐式转 int，
-          需要显式 static_cast，且不同 enum class 之间不能直接比较，更安全，优先使用。
+【传统枚举 enum】
+定义：把一组有名字的整型常量集中定义的类型，值默认从 0 开始递增。
+作用：用 Monday、Tuesday 等可读名字替代魔法数字 0、1、2。
+注意事项：枚举值会隐式转成整数，且名字暴露在外层作用域，容易冲突；
+    新代码建议改用 enum class。
+
+【强类型枚举 enum class】
+定义：带作用域的枚举类型，如 enum class Weekday { Monday, Tuesday };。
+作用：限定取值范围，用 Weekday::Monday 访问，避免名字污染与类型混用。
+注意事项：不会隐式转成 int，需要显式 static_cast；
+    不同 enum class 之间不能直接比较，更安全，优先使用。
 */
 #include <iostream>
 using namespace std;

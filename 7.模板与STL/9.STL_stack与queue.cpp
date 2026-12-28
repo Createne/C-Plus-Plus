@@ -1,10 +1,19 @@
 /**
-【STL：stack 与 queue】
-定义：stack 是后进先出（LIFO）的容器适配器；queue 是先进先出（FIFO）的容器适配器；priority_queue 按优先级出队。
-作用：stack 用于撤销操作、括号匹配、深度优先搜索；queue 用于排队任务、广度优先搜索；priority_queue 用于堆/调度。
-注意事项：容器适配器不提供迭代器，不能遍历中间元素，只能 top/front/back 访问端点；
-          对空容器调用 top()、pop() 是未定义行为，操作前必须用 empty() 判断；
-          默认底层容器是 deque，也可指定 vector（stack）或 list。
+【std::stack】
+定义：后进先出（LIFO）的容器适配器，只暴露栈顶操作。
+作用：撤销操作、括号匹配、深度优先搜索等「后入先出」场景。
+注意事项：不提供迭代器，只能 top() / push() / pop()；对空栈调用 top() 或 pop() 是未定义行为，需先 empty() 判断。
+
+【std::queue】
+定义：先进先出（FIFO）的容器适配器，队尾入、队头出。
+作用：排队任务、广度优先搜索等「先入先出」场景。
+注意事项：不提供迭代器，只能用 front() / back() 访问端点；空队列调用 front() 或 pop() 是未定义行为。
+
+【std::priority_queue】
+定义：按优先级出队的容器适配器，默认用堆实现，队首始终为最大元素。
+作用：任务调度、Top-K、合并有序序列等需要动态取最值的场景。
+注意事项：同样没有迭代器，只能通过 top() 查看队首；
+    三者默认底层容器是 deque，stack 可指定 vector、queue 可指定 list。
 */
 #include <iostream>
 #include <stack>
