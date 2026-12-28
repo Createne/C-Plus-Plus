@@ -113,7 +113,104 @@ git clone git@github.com:Createne/C-Plus-Plus.git
 
 ---
 
-## 四、在 VS Code 里管理代码
+## 四、同时管理多个项目与多个 GitHub 账号
+
+### 1. 同一个账号下的多个项目：不需要切换 SSH
+
+一把 SSH 密钥对应的是**账号**，不是某一个仓库。只要项目都在 `Createne` 账号下，不管有几个，克隆和推送都用同一把密钥、同样的 `git@github.com:...` 地址，**完全不用切换**：
+
+```powershell
+git clone git@github.com:Createne/C-Plus-Plus.git
+git clone git@github.com:Createne/另一个项目.git
+```
+
+在 VS Code 里，每个项目是一个独立文件夹，各有自己的 `.git`：
+
+- 「文件 → 打开文件夹」切换不同项目
+- 想在一个窗口里同时看多个项目：「文件 → 将文件夹添加到工作区」，左侧源代码管理会按仓库分别显示
+
+### 2. 多个 GitHub 账号（如个人 + 公司）：用 SSH 别名切换
+
+只有涉及**不同账号**时才需要切换密钥。做法是生成多把密钥，在 `C:\Users\Lenovo\.ssh\config` 里给同一个 `github.com` 配不同**别名**。
+
+**① 分别生成密钥**（文件名不要重复）
+
+```powershell
+ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\id_ed25519_personal" -C "个人邮箱"
+ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\id_ed25519_work" -C "公司邮箱"
+```
+
+把 `id_ed25519_personal.pub` 添加到个人账号、`id_ed25519_work.pub` 添加到公司账号（入口均为 https://github.com/settings/ssh/new ，操作前先确认当前登录的是哪个账号）。
+
+**② 新建或编辑 `C:\Users\Lenovo\.ssh\config`**（无扩展名）
+
+```text
+# 个人账号
+Host github-personal
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_personal
+  IdentitiesOnly yes
+
+# 公司账号
+Host github-work
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_work
+  IdentitiesOnly yes
+```
+
+- `Host` 后面是**本地自定义别名**，随便起名；`HostName` 才是真正连接的服务器
+- `User git` 固定不要改；`IdentitiesOnly yes` 保证只用指定密钥，不会挨个试错
+
+**③ 分别验证**
+
+```powershell
+ssh -T git@github-personal
+ssh -T git@github-work
+```
+
+应各自显示对应账号的 `Hi 用户名! ... successfully authenticated`。
+
+**④ 克隆或关联仓库时用别名代替 `github.com`**
+
+```powershell
+# 新克隆
+git clone git@github-personal:Createne/C-Plus-Plus.git
+git clone git@github-work:公司用户名/项目.git
+
+# 已有项目切换账号（只改远程地址，不用重新下载）
+git remote set-url origin git@github-work:公司用户名/项目.git
+```
+
+注意 URL 里 `git@别名:用户名/仓库.git` 中的「用户名」仍写**仓库所属账号**；`github-personal` / `github-work` 只是本地用来选密钥的标签。
+
+**⑤ 给不同仓库设不同提交身份**（避免个人项目误用公司邮箱）
+
+```powershell
+cd 项目文件夹
+git config user.name "个人用户名"
+git config user.email "个人邮箱"
+```
+
+**不带 `--global`** 只对当前仓库生效，优先级高于全局配置。公司项目同理再设一次即可。
+
+> 若同时用了第二章的 443 端口绕行，需要把 `Port 443` 写进每个 `Host` 块（或合并写成 `Host github.com github-personal github-work` 共用一段），别名不会自动继承 `Host github.com` 的设置。
+
+### 3. 多项目速查
+
+| 想确认什么 | 命令 |
+| --- | --- |
+| 当前项目连的是哪个地址/别名 | `git remote -v` |
+| 当前别名认证成哪个账号 | `ssh -T git@github-personal` |
+| 最近一次提交用的身份 | `git log -1 --format="%an <%ae>"` |
+| 当前仓库的身份设置 | `git config user.name` / `git config user.email` |
+
+HTTPS 方式在多账号下容易串凭据（Windows 凭据管理器按主机保存），多账号更推荐 SSH 别名。
+
+---
+
+## 五、在 VS Code 里管理代码
 
 按 `Ctrl + Shift + G`（或点左侧「源代码管理」图标），这是日常主要操作界面：
 
@@ -147,7 +244,7 @@ git clone git@github.com:Createne/C-Plus-Plus.git
 
 ---
 
-## 五、GitHub 网页端怎么用（各功能一览）
+## 六、GitHub 网页端怎么用（各功能一览）
 
 浏览器打开你的仓库：**https://github.com/Createne/C-Plus-Plus**
 
@@ -225,7 +322,7 @@ git clone git@github.com:Createne/C-Plus-Plus.git
 
 ---
 
-## 六、两种典型工作流
+## 七、两种典型工作流
 
 **个人学习项目（你现在的用法）**
 
@@ -243,7 +340,7 @@ GitHub 上改 README 或传文件 → VS Code 点「同步更改」拉回本地
 
 ---
 
-## 七、常用命令速查
+## 八、常用命令速查
 
 | 目的 | 命令 |
 | --- | --- |
@@ -263,7 +360,7 @@ GitHub 上改 README 或传文件 → VS Code 点「同步更改」拉回本地
 
 ---
 
-## 八、常见报错与处理
+## 九、常见报错与处理
 
 | 现象 | 原因与解决 |
 | --- | --- |
@@ -281,7 +378,7 @@ GitHub 上改 README 或传文件 → VS Code 点「同步更改」拉回本地
 
 ---
 
-## 九、本项目的两个约定
+## 十、本项目的两个约定
 
 1. **只提交源码与配置**：`Ctrl + Shift + B` 生成的 `.exe`、旧版 Code Runner 留下的无后缀二进制、`.workbuddy/` 都已写进 `.gitignore`，不用手动删也不会被上传。
 2. **提交粒度小而清晰**：代码按 `1.基础语法` ～ `9.文件与异常` 分类，每份 `.cpp` 独立可运行。建议一次提交一个知识点，说明写清改了什么，以后在 GitHub 的 Commit 历史里回看和回滚都方便。
