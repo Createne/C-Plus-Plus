@@ -318,6 +318,55 @@ Get-ChildItem "C:\Users\Lenovo\Desktop\vs" -Directory | ForEach-Object {
 
 改完后再跑一次列出命令确认。以后在 VS Code 打开哪个文件夹，提交/同步就只会作用于它 `.git` 里记着的那个仓库。
 
+### 8. 本地已有新项目，GitHub 上还没建仓库：完整上传步骤
+
+以 `C:\Users\Lenovo\Desktop\vs\linux` 为例（本地已有文件、线上还没有仓库）：
+
+**第 1 步：确认文件夹是干净的独立项目**
+
+在 VS Code 打开该文件夹，终端执行：
+
+```powershell
+git rev-parse --show-toplevel
+```
+
+- 报 `not a git repository`：正常，说明还没初始化，继续下一步
+- 输出的是**别的文件夹**路径：说明这个项目嵌在某个父仓库里，直接提交会传进父仓库；应把文件夹挪到父仓库外面，或在父仓库 `.gitignore` 里忽略它
+
+有编译产物就先建 `.gitignore`（如 `*.exe`），避免传二进制。
+
+**第 2 步：初始化并做第一次本地提交**
+
+```powershell
+git init
+git branch -M main
+git add .
+git commit -m "init: 项目初始化"
+```
+
+`git branch -M main` 把默认分支统一改名为 `main`；第一次提交完全在本机，还没联网。
+
+**第 3 步：去 GitHub 建一个空仓库**
+
+右上角 `+` → **New repository** → Repository name 建议与文件夹同名（如 `linux`）→ 选 Public / Private → **不要勾选 Add a README file、Add a .gitignore、License**（保证是空仓库，否则首次推送会被拒）→ **Create repository**。
+
+**第 4 步：关联并推送**
+
+复制仓库页面绿色 `<> Code` 按钮里的 SSH 地址，回到项目文件夹执行：
+
+```powershell
+git remote add origin git@github.com:Createne/项目名.git
+git push -u origin main
+```
+
+刷新 GitHub 页面，文件就都上去了。以后改代码只需「提交已暂存的更改 → 同步更改」。
+
+> **更省事的替代路线**（适合文件夹还是空的、或愿意先建仓库）：先在 GitHub 建空仓库 → `git clone git@github.com:Createne/项目名.git` → 把代码复制进克隆出的文件夹 → `git add .` → `git commit -m "init: ..."` → `git push`。这样 `.git`、`main` 分支和远程地址都是自动配好的，不会出分支名或历史冲突问题。
+>
+> **如果第 3 步不小心勾了 README**：首次 push 会报 `rejected`，执行 `git pull --rebase origin main` 再 `git push` 即可。
+
+---
+
 HTTPS 方式在多账号下容易串凭据（Windows 凭据管理器按主机保存），多账号更推荐 SSH 别名。
 
 ---
